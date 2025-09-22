@@ -66,10 +66,10 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public List<StudentDto> findStudentsByName(String name) {
          if( name == null) return List.of();
-         String searchName = name.toLowerCase();
          return studentRepository.findAll().stream()
-                 .filter(student -> student.getName() != null && student.getFirstName().toLowerCase().equals(searchName)
-                 || student.getLastName().toLowerCase().equals(searchName)
+                 .filter(s ->
+                         (s.getFirstName() != null && s.getFirstName().equalsIgnoreCase(name)) ||
+                                 (s.getLastName()  != null && s.getLastName().equalsIgnoreCase(name))
                  )
                  .sorted()
                  .map(student -> new StudentDto(student.getId(),student.getFirstName(),student.getLastName(),student.getScores()))

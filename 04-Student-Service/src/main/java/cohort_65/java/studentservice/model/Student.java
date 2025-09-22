@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,7 +18,13 @@ public class Student {
 
     @Setter
     private String lastName;
-    //TODO
-    // String firstName;
-    // String lastName;
+
+    private Map<String, Integer> scores = new HashMap<>();
+
+
+    public String getName() {
+        String fn = firstName == null ? "" : firstName.trim();
+        String ln = lastName == null ? "" : lastName.trim();
+        return (fn + " " + ln).trim().replaceAll("\\s+", " ");
+    }
 }

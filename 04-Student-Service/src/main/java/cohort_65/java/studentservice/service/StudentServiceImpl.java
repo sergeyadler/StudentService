@@ -71,38 +71,26 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public List<StudentDto> findStudentsByName(String name) {
         if (name == null) return List.of();
-        return studentRepository.findAll().stream()
-                .filter(s ->
-                        (s.getFirstName() != null && s.getFirstName().equalsIgnoreCase(name)) ||
-                                (s.getLastName() != null && s.getLastName().equalsIgnoreCase(name))
-                )
-                .sorted()
+        return studentRepository.findByFirstNameIgnoreCase(name)
                 .map(student -> new StudentDto(student.getId(), student.getFirstName(), student.getLastName(), student.getScores()))
                 .collect(Collectors.toList());
     }
 
+
+
+    // new query Method
     @Override
     public Integer getStudentsNamesQuantity(Set<String> names) {
-        if (names == null || names.isEmpty()) return 0;
-        return (int) studentRepository.findAll().stream().filter(student -> names.contains(student.getName())).count();
-    }
-//    @Override
-//    public Integer getStudentsNamesQuantity(Set<String> names) {
-//        return Math.toIntExact(studentRepository.findAll().stream()
-//                .filter(student -> names.contains(student.getFirstName()))
-//                .count());
-//    }
+        return Math.toIntExact(studentRepository.countByFirstNameIn(names));
+   }
+
 
     @Override
     public List<StudentDto> getStudentsByExamMinScore(String exam, Integer minScore) {
         if (exam == null || minScore == null) return List.of();
-
-        return studentRepository.findAll().stream()
-                .filter(student -> student.getScores() != null && student.getScores().containsKey(exam))
-                .filter(student -> {
-                    Integer score = student.getScores().get(exam);
-                    return score >= minScore;
-                })
+        String e = exam.trim();
+        if (e.startsWith("$") || e.contains(".")) return List.of();
+        return studentRepository.findByExamMinScore(exam,minScore)
                 .map(student -> new StudentDto(student.getId(), student.getFirstName(), student.getLastName(), student.getScores()))
                 .collect(Collectors.toList());
     }
@@ -115,5 +103,20 @@ public class StudentServiceImpl implements StudentService {
 //                        && student.getScores().get(exam) >= minScore)
 //                .map(student -> new StudentDto(student.getId(),student.getFirstName(), student.getLastName(), student.getScores()))
 //                .toList();
+//    }
+
+
+
+    //    @Override
+//    public Integer getStudentsNamesQuantity(Set<String> names) {
+//        return Math.toIntExact(studentRepository.findAll().stream()
+//                .filter(student -> names.contains(student.getFirstName()))
+//                .count());
+//    }
+
+    //    @Override
+//    public Integer getStudentsNamesQuantity(Set<String> names) {
+//        if (names == null || names.isEmpty()) return 0;
+//        return (int) studentRepository.findAll().stream().filter(student -> names.contains(student.getName())).count();
 //    }
 }
